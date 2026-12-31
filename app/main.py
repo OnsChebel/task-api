@@ -7,6 +7,7 @@ app = FastAPI(title="Task API", version="1.0.0")
 
 
 class TaskIn(BaseModel):
+    model_config = {"str_strip_whitespace": True}
     title: str = Field(min_length=1, max_length=100)
     done: bool = False
 
@@ -50,6 +51,7 @@ def get_task(task_id: int) -> Task:
 
 @app.put("/tasks/{task_id}")
 def update_task(task_id: int, data: TaskIn) -> Task:
+    """Full replacement: an omitted `done` is reset to False."""
     find_task(task_id)
     tasks[task_id] = Task(id=task_id, **data.model_dump())
     return tasks[task_id]
